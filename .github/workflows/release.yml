@@ -1,7 +1,7 @@
 name: Release
 on:
   workflow_run:
-    workflows: [Build]
+    workflows: [Build, Resume build]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -47,7 +47,7 @@ jobs:
         run: |
           set -eu
           [[ $RUN =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" | jq -e '.path==".github/workflows/build.yml" and .head_branch=="main" and .conclusion=="success" and (.event=="schedule" or .event=="workflow_dispatch") and .head_repository.full_name==.repository.full_name'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" | jq -e '(.path==".github/workflows/build.yml" or .path==".github/workflows/recover.yml") and .head_branch=="main" and .conclusion=="success" and (.event=="schedule" or .event=="workflow_dispatch") and .head_repository.full_name==.repository.full_name'
           gh run download "$RUN" -n native -D out
           gh run download "$RUN" -n translations
           v=$(cat out/version)
