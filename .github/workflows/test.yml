@@ -1,0 +1,22 @@
+name: GPT smoke test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          from translate import translate
+          import re
+          text = 'Start recording {name}'
+          result = translate([text])[text]
+          assert re.search('[一-龥]',result) and '{name}' in result
+          print('Sol response and placeholder validated')
+          PY
