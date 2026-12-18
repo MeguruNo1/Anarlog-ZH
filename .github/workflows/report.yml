@@ -1,0 +1,27 @@
+name: Failure report
+on:
+  workflow_run:
+    workflows: [Build, Release]
+    branches: [main]
+    types: [completed]
+permissions:
+  issues: write
+jobs:
+  issue:
+    if: github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ github.event.workflow_run.name }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          title="[CI] $NAME 未完成"
+          item=$(gh issue list --state open --json number,title --jq ".[]|select(.title==\"$title\")|.number" | head -1)
+          link="请检查 https://github.com/$GH_REPO/actions/runs/$RUN ，修复后重新运行。"
+          if [ -z "$item" ]; then
+            gh issue create --title "$title" --body "$link"
+          else
+            gh issue comment "$item" --body "$link"
+          fi

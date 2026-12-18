@@ -12,8 +12,25 @@ on:
 permissions: {}
 concurrency: zh-release
 jobs:
-  package:
+  ready:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      built: ${{ steps.check.outputs.built }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.build || github.event.workflow_run.id }}
+        run: |
+          [[ $RUN =~ ^[0-9]+$ ]]
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --jq '[.artifacts[]|select(.name=="native" and .expired==false)] | length')
+          echo "built=$count" >> "$GITHUB_OUTPUT"
+  package:
+    needs: ready
+    if: needs.ready.outputs.built == '1'
     runs-on: macos-latest
     permissions:
       contents: read

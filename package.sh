@@ -22,7 +22,7 @@ cp upstream/LICENSE "$r/Anarlog-LICENSE.txt"
 cp upstream/crates/cloudsync/vendor/cloudsync/LICENSE "$r/sqlite-sync-LICENSE.txt"
 cp sparkle/LICENSE "$r/Sparkle-LICENSE.txt"
 ditto sparkle/Sparkle.framework "$f/Sparkle.framework"
-clang -fobjc-arc -bundle -mmacosx-version-min=15.0 Updater.m -Fsparkle -framework Sparkle -framework Cocoa -framework CoreAudio -lsqlite3 -Wl,-rpath,@loader_path/../../.. -o "$u/Updater"
+clang -fobjc-arc -bundle -mmacosx-version-min=15.0 Updater.m -Fsparkle -framework Sparkle -framework Cocoa -framework CoreAudio -lsqlite3 -Wl,-rpath,@loader_path/../../.. -o "$u/MacOS/Updater"
 python3 - "$d" "$v" "$u" "$a" <<'PY'
 import plistlib,sys
 _,d,v,u,a=sys.argv
@@ -34,6 +34,8 @@ PY
 codesign --force --sign - "$f/AnarlogUpdater.bundle"
 codesign --force --sign - --entitlements "$a/Entitlements.plist" "$app"
 codesign --verify --deep --strict "$app"
+clang -fobjc-arc check-updater.m -framework Cocoa -o out/check-updater
+out/check-updater "$PWD/$f/AnarlogUpdater.bundle"
 "$d/MacOS/Anarlog" --help | grep 'anarlog-gpui-sandbox'
 python3 verify.py "$d/MacOS/Anarlog"
 ditto -c -k --keepParent "$app" dist/Anarlog-arm64.zip
