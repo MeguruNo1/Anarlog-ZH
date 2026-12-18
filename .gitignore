@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+upstream/
+dist/
+stage/
+out/
+sparkle/
+*.tar.xz
+.env*
