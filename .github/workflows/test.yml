@@ -16,7 +16,7 @@ jobs:
           from translate import translate
           import re
           text = 'Start recording {name}'
-          result = translate([text])[text]
+          result = translate([text], translate([text]))[text]
           assert re.search('[一-龥]',result) and '{name}' in result
           print('Sol response and placeholder validated')
           PY

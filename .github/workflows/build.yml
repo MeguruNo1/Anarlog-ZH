@@ -44,6 +44,13 @@ jobs:
         with:
           persist-credentials: false
       - run: curl -fsSL --retry 3 "https://raw.githubusercontent.com/fastrepl/anarlog/${{ needs.detect.outputs.sha }}/apps/desktop-gpui/locales/en/messages.po" -o en.po
+      - name: Restore previous translation memory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[]|select(.draft==false and .prerelease==false)] | length')" -gt 0 ]; then
+            gh release download --pattern zh.json --output previous.json
+          fi
       - run: python3 translate.py en.po
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -53,7 +60,7 @@ jobs:
           path: zh.json
   compile:
     needs: [detect, translate]
-    runs-on: macos-26
+    runs-on: macos-latest
     permissions:
       contents: read
     timeout-minutes: 120
