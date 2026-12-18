@@ -12,7 +12,7 @@
 
 ## 维护
 
-- [Build](https://github.com/MeguruNo1/Anarlog-ZH/actions/workflows/build.yml) 每天北京时间 09:17、21:17 检查上游稳定版。GitHub 可能延迟执行。手动触发可指定 2.0.19 等版本号，同版本再发布会递增修订号。
+- [Build](https://github.com/MeguruNo1/Anarlog-ZH/actions/workflows/build.yml) 每天北京时间 09:17、21:17 检查上游稳定版。GitHub 可能延迟执行。手动触发时留空可检查更新，指定 2.0.19 等版本号，同版本再发布会递增修订号。
 - 词库 zh.json 优先，继承上一版发布的译文。新增英文通过 GPT-6.2 Sol 翻译、复核，校验占位符和标签。模型调用有单次任务 1 美元估算预算，实际费用以 OpenAI 账单为准。无新增文案时跳过调用。
 - 仅翻译任务与手动 GPT 测试读取 OPENAI_API_KEY。公开界面文案可发送到 OpenAI。应用本身不含此密钥。请勿提交个人数据。
 - ui.patch 接入上游尚未本地化的控件。补丁冲突或缺失语言条目会阻止发布。新增硬编码文案仍需人工检查。

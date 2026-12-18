@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Stable desktop version, empty for latest
+        description: Specify version to rebuild, leave blank to check for updates
         required: false
   schedule:
     - cron: '17 1,13 * * *'
@@ -28,7 +28,13 @@ jobs:
             v=${tag#desktop_v}
           fi
           [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]] && gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name' | grep -Fq "v$v-zh."; then exit 0; fi
+          if [[ -z "$VERSION" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[]|select(.draft==false and .prerelease==false)][0].tag_name' > latest-tag
+            if grep -Fq "v$v-zh." latest-tag; then
+              echo "Already published $v. No translation or compilation needed." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
           sha=$(gh api "repos/fastrepl/anarlog/commits/desktop_v$v" --jq .sha)
           [[ $sha =~ ^[a-f0-9]{40}$ ]]
           echo "version=$v" >> "$GITHUB_OUTPUT"
