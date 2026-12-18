@@ -1,0 +1,13 @@
+name: macOS packaging preflight
+on: workflow_dispatch
+permissions: {}
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          uname -m
+          xcodebuild -version
+          df -h .
+          xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
