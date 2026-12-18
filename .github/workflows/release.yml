@@ -1,36 +1,19 @@
 name: Release
 on:
   workflow_run:
-    workflows: [Build, Resume build]
+    workflows: [Native, Resume build]
     types: [completed]
     branches: [main]
   workflow_dispatch:
     inputs:
       build:
-        description: Successful Build run ID on main
+        description: Successful Native run ID on main
         required: true
 permissions: {}
 concurrency: zh-release
 jobs:
-  ready:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-    outputs:
-      built: ${{ steps.check.outputs.built }}
-    steps:
-      - id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN: ${{ inputs.build || github.event.workflow_run.id }}
-        run: |
-          [[ $RUN =~ ^[0-9]+$ ]]
-          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --jq '[.artifacts[]|select(.name=="native" and .expired==false)] | length')
-          echo "built=$count" >> "$GITHUB_OUTPUT"
   package:
-    needs: ready
-    if: needs.ready.outputs.built == '1'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: macos-latest
     permissions:
       contents: read
@@ -47,9 +30,10 @@ jobs:
         run: |
           set -eu
           [[ $RUN =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" | jq -e '(.path==".github/workflows/build.yml" or .path==".github/workflows/recover.yml") and .head_branch=="main" and .conclusion=="success" and (.event=="schedule" or .event=="workflow_dispatch") and .head_repository.full_name==.repository.full_name'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" | jq -e '(.path==".github/workflows/native.yml" or .path==".github/workflows/recover.yml") and .head_branch=="main" and .conclusion=="success" and (.event=="schedule" or .event=="workflow_dispatch") and .head_repository.full_name==.repository.full_name'
           gh run download "$RUN" -n native -D out
-          gh run download "$RUN" -n translations
+          gh run download "$RUN" -n translations -D translated
+          cp translated/zh.json zh.json
           v=$(cat out/version)
           sha=$(cat out/sha)
           [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $sha =~ ^[a-f0-9]{40}$ ]]

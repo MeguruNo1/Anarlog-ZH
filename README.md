@@ -17,5 +17,5 @@
 - 仅翻译任务与手动 GPT 测试读取 OPENAI_API_KEY。公开界面文案可发送到 OpenAI。应用本身不含此密钥。请勿提交个人数据。
 - ui.patch 接入上游尚未本地化的控件。补丁冲突或缺失语言条目会阻止发布。新增硬编码文案仍需人工检查。
 - macOS 运行器构建 ARM64 Release，打包并验证签名、更新模块、语言表、临时配置启动和 SQLite。签名任务只读取 SPARKLE_PRIVATE_KEY，公钥固定在 sparkle.pub。发布任务单独获得写权限。
-- [Release](https://github.com/MeguruNo1/Anarlog-ZH/actions/workflows/release.yml) 也可输入已成功的 Build 运行编号重新打包。构建或发布失败时查看 Issues。仓库长期不活动时请确认定时任务仍启用。
+- [Release](https://github.com/MeguruNo1/Anarlog-ZH/actions/workflows/release.yml) 也可输入已成功的 Native 运行编号重新打包。构建或发布失败时查看 Issues。仓库长期不活动时请确认定时任务仍启用。
 - 本项目不包含 Apple Developer ID 或公证证书。云账户、系统录音权限和实际会议转录须在本机验证。

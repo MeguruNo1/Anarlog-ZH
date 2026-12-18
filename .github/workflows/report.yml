@@ -1,7 +1,7 @@
 name: Failure report
 on:
   workflow_run:
-    workflows: [Build, Release]
+    workflows: [Build, Native, Resume build, Release]
     branches: [main]
     types: [completed]
 permissions:

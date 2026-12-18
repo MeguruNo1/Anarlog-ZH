@@ -39,6 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -58,49 +59,7 @@ jobs:
         with:
           name: translations
           path: zh.json
-  compile:
-    needs: [detect, translate]
-    runs-on: macos-latest
-    permissions:
-      contents: read
-    timeout-minutes: 120
-    env:
-      APP_VERSION: ${{ needs.detect.outputs.version }}
-      CARGO_PROFILE_RELEASE_OPT_LEVEL: '1'
-      CARGO_PROFILE_RELEASE_DEBUG: '0'
-      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '64'
-      CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: translations
-      - name: Apply localization
-        run: |
-          mkdir upstream
-          curl -fsSL --retry 3 https://codeload.github.com/fastrepl/anarlog/tar.gz/${{ needs.detect.outputs.sha }} | tar xz -C upstream --strip-components=1
-          git init -q upstream
-          python3 prepare.py
-          cd upstream/apps/desktop-gpui
-          rustup toolchain install
-          xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-        with:
-          workspaces: upstream/apps/desktop-gpui
-      - name: Compile
-        working-directory: upstream/apps/desktop-gpui
-        run: |
-          cargo build --locked --release -j 3
-          target/release/desktop-gpui --help
-          mkdir "$GITHUB_WORKSPACE/out"
-          cp target/release/desktop-gpui "$GITHUB_WORKSPACE/out/Anarlog"
-          cp packaging/resources/mlx.metallib "$GITHUB_WORKSPACE/out/"
-          echo "$APP_VERSION" > "$GITHUB_WORKSPACE/out/version"
-          echo "${{ needs.detect.outputs.sha }}" > "$GITHUB_WORKSPACE/out/sha"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: native
-          path: out
-          if-no-files-found: error
+      - name: Start isolated Apple Silicon job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run native.yml --ref main -f translation_run="$GITHUB_RUN_ID" -f version="${{ needs.detect.outputs.version }}" -f sha="${{ needs.detect.outputs.sha }}"
